@@ -379,13 +379,13 @@ for(let i=12;i>=1;i--){const w=i===12?'#4c1f23':i%2?'#eee8da':'#cfc6b2';
 new MutationObserver(()=>{const v=$('ring').style.opacity==='1'?'':'hidden';kiri.forEach(e=>e.style.visibility=v)}).observe($('ring'),{attributes:true});
 // cangkir: cincin ditumpuk ke atas
 const benda=(css)=>{const e=el(cam,'div',css);e.className='benda';return e};
-const cangkir=benda('left:calc(50% + 100px);top:calc(50% - 250px)');
+const cangkir=benda('left:calc(50% + 100px);top:calc(50% - max(min(32vw,36vh,253px),min(48vw,37.5vh)) - 90px)');
 el(cangkir,'i','left:-52px;top:-30px;width:120px;height:104px;border-radius:50%;background:#0009;filter:blur(12px);transform:translate(14px,8px) translateZ(-40px)');
 for(let z=-40;z<=36;z+=2){const t=(z+40)/76,l=62+t*30;el(cangkir,'i',`left:-42px;top:-42px;width:84px;height:84px;border-radius:50%;background:hsl(36,30%,${l}%);transform:translateZ(${z}px)`);
  if(z>-22&&z<22)el(cangkir,'i',`left:30px;top:-19px;width:40px;height:38px;border-radius:50%;border:9px solid hsl(36,30%,${l-6}%);transform:translateZ(${z}px)`)}
 el(cangkir,'i','left:-42px;top:-42px;width:84px;height:84px;border-radius:50%;border:7px solid #fbf6ec;background:radial-gradient(circle at 35% 30%,#8a5231,#3d1d0d 60%);box-shadow:inset 0 4px 10px #0008;transform:translateZ(38px)');
 // pensil
-const pensil=benda('left:calc(50% - 20px);top:calc(50% + 205px)');
+const pensil=benda('left:calc(50% - 20px);top:calc(50% + max(min(32vw,36vh,253px),min(48vw,37.5vh)) + 50px)');
 el(pensil,'i','left:-118px;top:-2px;width:240px;height:18px;border-radius:9px;background:#000a;filter:blur(7px);transform:rotate(-8deg) translateZ(-40px)');
 for(let z=-40;z<=-24;z+=2){const gelap=(-24-z)*1.6;el(pensil,'i',`left:-120px;top:-9px;width:240px;height:18px;transform:rotate(-8deg) translateZ(${z}px);filter:brightness(${100-gelap}%);clip-path:polygon(0 50%,11% 0,100% 0,100% 100%,11% 100%);background:linear-gradient(90deg,#333 0 3%,#e8c59a 3% 11%,#e9b23a 11% 86%,#bbb 86% 91%,#d9737a 91%)`)}
 })();
@@ -461,24 +461,21 @@ tandai=()=>{$('hint').textContent=dibuka.size<4?`ketuk foto mana saja · ${dibuk
 $('mulai').onclick=()=>{$('mulai').classList.add('pergi');play(true)};
 $('ulang').onclick=()=>{dibuka.clear();tahap=0;cancelAnimationFrame(raf);$('mulai').classList.remove('pergi')};
 </script>
-<div id="musik" style="position:fixed;right:8px;top:calc(56px + env(safe-area-inset-top,0px));width:200px;height:200px;z-index:9;border-radius:10px;overflow:hidden;box-shadow:0 4px 18px #0004"><div id="pemutar"></div></div>
-<script src="https://www.youtube.com/iframe_api"></script>
+<audio id="lagu" src="lagu1.mp3" loop preload="auto"></audio>
 <script>
-// Atur volume lagu di sini (0-100)
-const KERAS=100,PELAN=30,LAMA=1400;
-let yp=null,siapLagu=false,mauPutar=false,videoJalan=false,vol=KERAS,turunSampai=0;
-function onYouTubeIframeAPIReady(){
- yp=new YT.Player('pemutar',{width:200,height:200,videoId:'3NYmnX91zSg',
-  playerVars:{playsinline:1,loop:1,playlist:'3NYmnX91zSg',rel:0},
-  events:{onReady:()=>{siapLagu=true;yp.setVolume(KERAS);if(mauPutar)yp.playVideo()}}})}
-// dipanggil tiap motion mulai: suara turun, lalu naik lagi
+// Atur volume lagu di sini (0-1)
+const KERAS=1,PELAN=.3,LAMA=1400;
+const lagu=$('lagu');let videoJalan=false,vol=KERAS,turunSampai=0,penguat=null,konteks=null;
 function redam(){turunSampai=performance.now()+LAMA}
-setInterval(()=>{if(!siapLagu)return;
- const target=videoJalan?0:performance.now()<turunSampai?PELAN:KERAS;
- vol+=Math.max(-14,Math.min(6,target-vol));yp.setVolume(Math.round(vol))},60);
+setInterval(()=>{const target=videoJalan?0:performance.now()<turunSampai?PELAN:KERAS;
+ vol=Math.max(0,Math.min(1,vol+Math.max(-.14,Math.min(.06,target-vol))));
+ if(penguat)penguat.gain.value=vol;else lagu.volume=vol},60);
 for(const nama of['play','buka','bukuBuka','videoBuka','hatiBuka']){const asli=window[nama];window[nama]=(...x)=>{redam();return asli(...x)}}
 const nadaAsli=nada;nada=(...x)=>{if(x[5]!=='square')redam();return nadaAsli(...x)};
-$('mulai').addEventListener('click',()=>{mauPutar=true;redam();if(siapLagu)yp.playVideo()});
+// lagu mulai otomatis begitu layar pembuka diketuk
+$('mulai').addEventListener('click',()=>{redam();
+ if(!konteks&&location.protocol.startsWith('http')){konteks=new AudioContext();penguat=konteks.createGain();konteks.createMediaElementSource(lagu).connect(penguat).connect(konteks.destination)}
+ if(konteks)konteks.resume();lagu.play().catch(()=>{})});
 v.addEventListener('play',()=>videoJalan=true);
 ['pause','ended','emptied'].forEach(n=>v.addEventListener(n,()=>videoJalan=false));
 </script>
