@@ -380,7 +380,7 @@ new MutationObserver(()=>{const v=$('ring').style.opacity==='1'?'':'hidden';kiri
 // cangkir: cincin ditumpuk ke atas
 const benda=(css)=>{const e=el(cam,'div',css);e.className='benda';return e};
 const cangkir=benda('left:calc(50% + 100px);top:calc(50% - max(min(32vw,36vh,253px),min(48vw,37.5vh)) - 90px)');
-cangkir.id='cangkir';
+cangkir.id='cangkir';cangkir.style.display='none';
 el(cangkir,'i','left:-52px;top:-30px;width:120px;height:104px;border-radius:50%;background:#0009;filter:blur(12px);transform:translate(14px,8px) translateZ(-40px)');
 for(let z=-40;z<=36;z+=2){const t=(z+40)/76,l=62+t*30;el(cangkir,'i',`left:-42px;top:-42px;width:84px;height:84px;border-radius:50%;background:hsl(36,30%,${l}%);transform:translateZ(${z}px)`);
  if(z>-22&&z<22)el(cangkir,'i',`left:30px;top:-19px;width:40px;height:38px;border-radius:50%;border:9px solid hsl(36,30%,${l-6}%);transform:translateZ(${z}px)`)}
