@@ -494,4 +494,13 @@ let pulang;
 v.addEventListener('ended',()=>{clearTimeout(pulang);pulang=setTimeout(()=>{if(v.ended&&story.classList.contains('buka')){kecil();tahap=0;keIntro()}},3000)});
 ['play','emptied'].forEach(n=>v.addEventListener(n,()=>clearTimeout(pulang)));
 </script>
+<div style="position:fixed;right:8px;bottom:48px;width:200px;height:200px;z-index:9999;border-radius:10px;overflow:hidden"><div id="ytlagu"></div></div>
+<script>
+(()=>{let yt,siap=false,diketuk=false;
+window.onYouTubeIframeAPIReady=()=>{yt=new YT.Player('ytlagu',{width:200,height:200,videoId:'4qSjyl8JN4g',
+playerVars:{autoplay:1,playsinline:1,loop:1,playlist:'4qSjyl8JN4g'},
+events:{onReady:()=>{siap=true;if(diketuk)yt.playVideo()}}})};
+addEventListener('pointerdown',()=>{diketuk=true;if(siap&&yt.getPlayerState()!==1)yt.playVideo()},{capture:true,once:true});
+const t=document.createElement('script');t.src='https://www.youtube.com/iframe_api';document.head.appendChild(t);})();
+</script>
 </body></html>
