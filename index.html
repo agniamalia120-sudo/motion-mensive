@@ -193,7 +193,7 @@ function atur(p,halus){buka01=p;const t=halus?'transform .9s cubic-bezier(.4,0,.
  $('ring').style.opacity=p>.95?1:0;}
 // kamera: arahkan titik (dx,dy) dari tengah buku ke tengah layar
 function kamera(s,dx,dy,ry=0,rx=0){$('cam').style.transform=`rotateY(${ry}deg) rotateX(${s===1?30:rx+4}deg) scale(${s}) translate(${-dx}px,${-dy}px)`}
-function stopTur(){timers.forEach(clearTimeout);timers=[];kamera(1,0,0)}
+function stopTur(){const c=$('cangkir');if(c)c.style.visibility='';timers.forEach(clearTimeout);timers=[];kamera(1,0,0)}
 function tulis(){if(sudah)return;sudah=true;stopTur();
  const b=$('buku'),k=$('kanan'),w=b.offsetWidth/2,H=b.offsetHeight,ps=[...k.children];
  // 1. zoom ke foto
@@ -201,7 +201,7 @@ function tulis(){if(sudah)return;sudah=true;stopTur();
  nanti(()=>kamera(Math.min(innerWidth*.98/(w*.92),innerHeight*.86/(H*.92)),-w/2,0,-7,-2),2600);
  // 2. zoom ke tulisan, diketik huruf demi huruf; kamera dan halaman ikut baris yang sedang diketik
  const s=Math.min(innerWidth/(w-24),innerHeight*.8/(H*.55)),huruf=[...k.querySelectorAll('s')];
- let baris=-1,sisi=1;k.scrollTop=0;huruf.forEach(c=>c.className='');
+ $('cangkir').style.visibility='hidden';let baris=-1,sisi=1;k.scrollTop=0;huruf.forEach(c=>c.className='');
  nanti(function ketik(i=0){
   if(i)huruf[i-1].classList.remove('kursor');
   const c=huruf[i];
@@ -248,7 +248,7 @@ function keIntro(){timers.forEach(clearTimeout);timers=[];
  g2.style.display=$('bk').style.display=$('yt').style.display='none';$('lb').style.display=$('hint').style.display='';
  tandai();play(true)}
 let selesai=false;
-function semua(){kamera(1,0,0);$('kanan').scrollTo({top:0,behavior:'smooth'});selesai=true;$('geserh').style.display='block'}
+function semua(){$('cangkir').style.visibility='';kamera(1,0,0);$('kanan').scrollTo({top:0,behavior:'smooth'});selesai=true;$('geserh').style.display='block'}
 tandai();
 </script>
 <style>
@@ -380,6 +380,7 @@ new MutationObserver(()=>{const v=$('ring').style.opacity==='1'?'':'hidden';kiri
 // cangkir: cincin ditumpuk ke atas
 const benda=(css)=>{const e=el(cam,'div',css);e.className='benda';return e};
 const cangkir=benda('left:calc(50% + 100px);top:calc(50% - max(min(32vw,36vh,253px),min(48vw,37.5vh)) - 90px)');
+cangkir.id='cangkir';
 el(cangkir,'i','left:-52px;top:-30px;width:120px;height:104px;border-radius:50%;background:#0009;filter:blur(12px);transform:translate(14px,8px) translateZ(-40px)');
 for(let z=-40;z<=36;z+=2){const t=(z+40)/76,l=62+t*30;el(cangkir,'i',`left:-42px;top:-42px;width:84px;height:84px;border-radius:50%;background:hsl(36,30%,${l}%);transform:translateZ(${z}px)`);
  if(z>-22&&z<22)el(cangkir,'i',`left:30px;top:-19px;width:40px;height:38px;border-radius:50%;border:9px solid hsl(36,30%,${l-6}%);transform:translateZ(${z}px)`)}
